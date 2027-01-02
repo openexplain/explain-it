@@ -415,6 +415,7 @@ is to make the subject of each beat stand out from its neighbours.
 | 16.7 | **Light and shadow**, not built: one light, soft gradients on the faces and shadows were tried in light and dark, and the owner preferred the flat look of 16.4B.2 to 16.6 | Nothing to do |
 | 16.8a ✅ | **Choose a treatment for an icon** | The study in `dev/objects/icons.html` explains each choice. The offline catalogue test reports counts and failures. |
 | 16.8b ✅ | **Draw the selected icon** | Solids, raised strokes and tiles in the study at both sizes, in both modes and from all angles. |
+| 16.8c ✅ | **Attach a custom symbol** | Review an emblem and the detailed tag fallback for every fixed host in the gallery. |
 
 ## Milestone 17: views and directions
 

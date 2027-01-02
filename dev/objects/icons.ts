@@ -1,5 +1,6 @@
 import { element } from "../../src/engine/iso/element.ts";
 import { drawObject } from "../../src/engine/iso/object-svg.ts";
+import { emblem, HOSTS } from "../../src/engine/iso/objects/emblem.ts";
 import { iconShape } from "../../src/engine/iso/objects/icon.ts";
 import { frameOf } from "../../src/engine/iso/objects/marks.ts";
 import { nodeObject } from "../../src/engine/iso/objects/object.ts";
@@ -37,7 +38,11 @@ function draw() {
   if (!theme.ok) throw Error("Missing default theme");
   for (const [k, v] of Object.entries(theme.value.tokens)) document.body.style.setProperty(k, v);
   main.replaceChildren();
-  for (const [i, name] of names.entries()) {
+  const samples = [
+    ...names.map((name) => ({ name, host: undefined })),
+    ...HOSTS.flatMap((host) => ["shield-check", "fingerprint"].map((name) => ({ host, name }))),
+  ];
+  for (const [i, { name, host }] of samples.entries()) {
     const icon = required(lucideIcon(name), name);
     const choice = iconShape(icon);
     const card = document.createElement("article");
@@ -47,7 +52,7 @@ function draw() {
       `var(--cat-${NUMBERED_CATEGORIES[i % NUMBERED_CATEGORIES.length]})`,
     );
     const text = document.createElement("strong");
-    text.textContent = name;
+    text.textContent = host ?? name;
     card.append(text);
     const raw = element(
       "svg",
@@ -64,6 +69,8 @@ function draw() {
       card,
     );
     for (const [tag, a] of icon) element(tag, a, raw);
+    let style: string = choice.style,
+      why = choice.reason;
     const angle = ANGLES.find((a) => a === angles.value) ?? "isometric";
     for (const width of [162, 76]) {
       const svg = element("svg", { width, height: width, viewBox: "-64 -77 128 128" }, card);
@@ -71,12 +78,25 @@ function draw() {
       const base = nodeObject({ kind: "queue", icon: "layers", centre: { x: 0, y: 0 } }, view, {
         platform: true,
       });
-      const drawing = iconDrawing(frameOf(view), choice);
+      let drawing = iconDrawing(frameOf(view), choice);
+      if (host) {
+        const plate = emblem(frameOf(view), host, choice);
+        const fixed = nodeObject({ kind: host, icon: "", centre: { x: 0, y: 0 } }, view, {
+          platform: true,
+        });
+        drawing = {
+          ...fixed,
+          marks: [...fixed.marks, ...(plate?.marks ?? [])],
+          ...(plate?.stamp ? { stamp: plate.stamp } : {}),
+        };
+        style = plate ? "attached" : "name tag";
+        why = plate ? "Room beside the host" : "Fine details";
+      }
       drawObject(svg, { ...base, ...drawing }, `study-${i}-${width}`);
     }
     const reason = document.createElement("small");
-    reason.textContent = choice.reason;
-    card.append(choice.style, reason);
+    reason.textContent = why;
+    card.append(style, reason);
   }
   document.body.dataset.ready = "true";
 }
