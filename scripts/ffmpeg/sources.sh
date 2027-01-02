@@ -8,5 +8,5 @@ X264_VERSION=0.165.3222+gitb35605ac
 X264_URL=https://snapshot.debian.org/file/6a9d8cdc1e877b6ee50293746d0478268a475d13
 X264_SHA256=4672fb415c34bf16e2ed9cd43d1ab865158f586c7f1406d507f7f44516fb5ec8
 ZLIB_VERSION=1.3.1
-ZLIB_URL=https://zlib.net/fossils/zlib-1.3.1.tar.gz
+ZLIB_URL=https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
 ZLIB_SHA256=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
