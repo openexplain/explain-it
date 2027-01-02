@@ -3,6 +3,27 @@ import type { Standing } from "../engine/iso/objects/standing.ts";
 import type { Footprint } from "../engine/iso/sizes.ts";
 import type { FloorPoint as Point } from "../schema/layout.ts";
 
+/** A straight line has no middle run to slide. If another object hides it,
+ * leave a short stub at each platform and try sliding the span between them.
+ * Keep the original if there is no clear path, including the new bends. */
+export const clearStraight = (
+  route: Point[],
+  others: readonly Standing[],
+  grid: number,
+): Point[] => {
+  const [a, b] = route;
+  if (route.length !== 2 || !a || !b || hiddenLength(route, others) <= HIDDEN_TOLERANCE)
+    return route;
+  const axis = a.y === b.y ? "x" : "y";
+  const distance = b[axis] - a[axis];
+  if (Math.abs(distance) < 3 * grid) return route;
+  const step = Math.sign(distance) * grid;
+  const left = { ...a, [axis]: a[axis] + step };
+  const right = { ...b, [axis]: b[axis] - step };
+  const moved = inSight([a, left, left, right, right, b], others, grid);
+  return hiddenLength(moved, others) <= HIDDEN_TOLERANCE ? moved : route;
+};
+
 /**
  * How far a route end stays from the corners of its box when a jog is
  * straightened by sliding the end along the box's side.

@@ -12,6 +12,7 @@ import { renderEdges } from "../edges/svg.ts";
 import { fitView } from "../iso/frame.ts";
 import { framingPoints } from "../iso/framing.ts";
 import { nameRegion } from "../iso/names.ts";
+import { objectBuilder } from "../iso/objects/object.ts";
 import type { View } from "../iso/project.ts";
 import { buildScene, statusOf } from "../iso/scene.ts";
 import { renderNames, renderScene } from "../iso/svg.ts";
@@ -81,9 +82,10 @@ export const drawDiagram = (
   frame.appendChild(stage);
 
   const elevation = ANGLE_ELEVATIONS[config.angle];
-  const routes = edgeRoutes(graph, layout, elevation);
+  const build = objectBuilder();
+  const routes = edgeRoutes(graph, layout, elevation, build);
   const shapeAt = (view: View) =>
-    orThrow(buildScene(graph, layout.positions, view, notes?.status), "diagram");
+    orThrow(buildScene(graph, layout.positions, view, notes?.status, build), "diagram");
   const unitView: View = { scale: 1, originX: 0, originY: 0, elevation };
   const unit = shapeAt(unitView);
   const view = {

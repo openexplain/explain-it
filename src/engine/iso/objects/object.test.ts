@@ -88,9 +88,11 @@ describe("nodeObject", () => {
     expect(Math.min(...reach(third))).toBeGreaterThan(Math.min(...reach(second)));
   });
 
-  it("stamps a service's own icon on its stack, and a server when Lucide has no such icon", () => {
+  it("keeps the default server stamp and puts a detailed icon on its own tile", () => {
     const stamp = (icon: string) => objectOn(viewFrom(), { icon }).stamp;
     expect(stamp("rocket")?.children?.length).toBeGreaterThan(0);
+    expect(stamp("cloud")).toBeUndefined();
+    expect(stamp("server")).toBeDefined();
     expect(stamp("rocket")).not.toEqual(stamp("server"));
     expect(stamp("no-such-icon")).toEqual(stamp("server"));
   });

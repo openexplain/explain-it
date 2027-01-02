@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { insideLength } from "../../checks/geometry.ts";
+import { ANGLE_ELEVATIONS } from "../../schema/config.ts";
 import type { Graph } from "../../schema/graph.ts";
+import { nodeObject } from "../iso/objects/object.ts";
+import { project } from "../iso/project.ts";
+import { centreOf } from "../iso/sizes.ts";
 import { edgeRoutes, fallbackRoute } from "./fallback.ts";
 
 const box = (x: number, y: number, w = 2, d = 2) => ({ x, y, w, d });
@@ -75,6 +80,36 @@ describe("edgeRoutes", () => {
     ],
     zones: [],
   };
+
+  it("keeps straight saved and fallback lines clear of a lifted disc", () => {
+    const positions = { a: { x: 0, y: 0 }, b: { x: 15, y: 0 }, c: { x: 8, y: 3.5 } };
+    const disc = { id: "c", label: "C", kind: "external" as const, icon: "fingerprint" };
+    const view = { originX: 0, originY: 0, scale: 24, elevation: ANGLE_ELEVATIONS.wide };
+    const { reach } = nodeObject({ ...disc, centre: centreOf(disc.kind, positions.c) }, view, {
+      platform: true,
+    });
+    for (const ab of [
+      null,
+      [
+        { x: 3, y: 1.3 },
+        { x: 15, y: 1.3 },
+      ],
+    ]) {
+      const routes = edgeRoutes(
+        { ...graph, nodes: [...graph.nodes.slice(0, 2), disc] },
+        { version: 1, positions, overrides: {}, routes: { ab, bc: null } },
+        view.elevation,
+      );
+      const points = routes.ab ?? [];
+      expect(points.length).toBeGreaterThan(1);
+      expect(
+        insideLength(
+          points.map((p) => project({ ...p, z: 0 }, view)),
+          reach,
+        ),
+      ).toBe(0);
+    }
+  });
 
   const routesFor = (
     positions: Record<string, { x: number; y: number }>,
@@ -188,8 +223,8 @@ describe("edgeRoutes", () => {
     const [start, left, right, end] = routes.ab ?? [];
     expect([start?.x, left?.x, right?.x, end?.x]).toEqual([1.5, 1.5, 21.5, 21.5]);
     expect(left?.y).toBe(right?.y);
-    // The database's room is y 5.8 to 8.8 and hides 0.9 behind it: 0.3 past that, on either side.
-    expect(left?.y).toBeCloseTo(4.6, 1);
+    // The database's room is y 5.8 to 8.8 and hides 1.1 behind it at full lift: 0.3 past that, on either side.
+    expect(left?.y).toBeCloseTo(4.4, 1);
   });
 
   it("leaves a route alone between platforms that overlap, which the checks report", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatErrors } from "../../schema/errors.ts";
 import { type Graph, type GraphNode, NODE_KINDS } from "../../schema/graph.ts";
+import { objectBuilder } from "./objects/object.ts";
 import { project } from "./project.ts";
 import { buildScene, type Positions, type Scene } from "./scene.ts";
 
@@ -89,13 +90,13 @@ describe("buildScene: nodes", () => {
 
   it("puts an icon the object cannot show on the node's tag, and no other", () => {
     const graph = graphOf([
-      { ...node("registry", "database"), icon: "package" },
+      { ...node("registry", "database"), icon: "fingerprint" },
       { ...node("mail", "external"), icon: "mail" },
       node("db", "database"),
     ]);
     const positions = { registry: { x: 0, y: 0 }, mail: { x: 5, y: 0 }, db: { x: 10, y: 0 } };
     const icons = Object.fromEntries(sceneOf(graph, positions).nodes.map((n) => [n.id, n.tagIcon]));
-    expect(icons).toEqual({ registry: "package", mail: undefined, db: undefined });
+    expect(icons).toEqual({ registry: "fingerprint", mail: undefined, db: undefined });
   });
 });
 
@@ -264,4 +265,45 @@ describe("buildScene: style", () => {
       { id: "named", category: "c3" },
     ]);
   });
+});
+
+it("draws each symbol once and reuses geometry within this scene only", () => {
+  const graph = graphOf([
+    { ...node("a"), icon: "cloud" },
+    { ...node("b"), icon: "cloud", category: "c2" },
+    { ...node("c", "external"), icon: "fingerprint" },
+    { ...node("d", "database"), icon: "shield-check" },
+    { ...node("e", "queue"), icon: "fingerprint" },
+  ]);
+  const positions = Object.fromEntries(graph.nodes.map(({ id }, i) => [id, { x: 5 * i, y: 0 }]));
+  const scene = sceneOf(graph, positions);
+  const [a, b, c, d, e] = scene.nodes;
+  expect(a?.object.stamp).toBeUndefined();
+  expect(a?.object.marks).toBe(b?.object.marks);
+  expect(a?.object.x).not.toBe(b?.object.x);
+  expect(sceneOf(graph, positions).nodes[0]?.object.marks).not.toBe(a?.object.marks);
+  expect(c?.tagIcon).toBeUndefined();
+  expect(d?.tagIcon).toBeUndefined();
+  expect(e?.tagIcon).toBe("fingerprint");
+});
+
+it("builds four custom drawings for sixteen placements in both framing passes", () => {
+  const icons = ["cloud", "workflow", "webhook", "fingerprint"];
+  const graph = graphOf(
+    Array.from({ length: 4 }, (_, row) => [
+      ...icons.map((icon) => ({ ...node(icon + row), icon })),
+      ...NODE_KINDS.slice(0, 5).map((kind) => node(kind + row, kind)),
+    ]).flat(),
+  );
+  const positions = Object.fromEntries(
+    graph.nodes.map(({ id }, i) => [id, { x: 5 * (i % 9), y: 5 * Math.floor(i / 9) }]),
+  );
+  const build = objectBuilder();
+  const drawings = new Set();
+  for (const scale of [1, view.scale]) {
+    const scene = buildScene(graph, positions, { ...view, scale }, {}, build);
+    if (!scene.ok) throw Error(JSON.stringify(scene.errors));
+    for (const n of scene.value.nodes) if (icons.includes(n.icon)) drawings.add(n.object.marks);
+  }
+  expect(drawings.size).toBe(icons.length);
 });

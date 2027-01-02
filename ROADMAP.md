@@ -416,6 +416,7 @@ is to make the subject of each beat stand out from its neighbours.
 | 16.8a ✅ | **Choose a treatment for an icon** | The study in `dev/objects/icons.html` explains each choice. The offline catalogue test reports counts and failures. |
 | 16.8b ✅ | **Draw the selected icon** | Solids, raised strokes and tiles in the study at both sizes, in both modes and from all angles. |
 | 16.8c ✅ | **Attach a custom symbol** | Review an emblem and the detailed tag fallback for every fixed host in the gallery. |
+| 16.8d ✅ | **Mixed icons from one file** (decision 145) | Diagrams, playback and exports use the same drawings. A file with custom icons plays offline. Check the original objects, outlines, example stills and setup and playback times. |
 
 ## Milestone 17: views and directions
 

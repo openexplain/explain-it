@@ -5,8 +5,7 @@ import type { Graph, NodeKind } from "../../schema/graph.ts";
 import type { Notes, PartStatus } from "../../schema/notes.ts";
 import { fail, ok } from "../../schema/result.ts";
 import { KIND_STYLES } from "../theme/kinds.ts";
-import { type NodeObject, nodeObject } from "./objects/object.ts";
-import { showsIcon } from "./objects/select.ts";
+import { type NodeObject, nodeObject, objectBuilder } from "./objects/object.ts";
 import { project, type ScreenPoint, type View } from "./project.ts";
 import { centreOf, type Footprint, footprintOf, ZONE_MARGIN } from "./sizes.ts";
 
@@ -87,6 +86,7 @@ export const buildScene = (
   positions: Positions,
   view: View,
   statuses: Statuses = {},
+  build = objectBuilder(),
 ): Validated<Scene> => {
   const errors = positionErrors(graph, positions);
   if (errors.length > 0) return fail(errors);
@@ -98,10 +98,15 @@ export const buildScene = (
     const { kind } = node;
     const icon = node.icon ?? KIND_STYLES[kind].icon;
     const said = statusOf(statuses, node.id);
-    const object = nodeObject({ kind, icon, centre: centreOf(kind, position) }, view, {
-      platform: true,
-      proposed: said.status === "proposed",
-    });
+    const object = nodeObject(
+      { kind, icon, centre: centreOf(kind, position) },
+      view,
+      {
+        platform: true,
+        proposed: said.status === "proposed",
+      },
+      build,
+    );
     return [
       {
         id: node.id,
@@ -109,7 +114,7 @@ export const buildScene = (
         label: node.label,
         category: node.category ?? KIND_STYLES[kind].category,
         icon,
-        ...(showsIcon(kind, icon) ? {} : { tagIcon: icon }),
+        ...(object.tagIcon ? { tagIcon: object.tagIcon } : {}),
         ...said,
         footprint: footprintOf(kind, position),
         object,

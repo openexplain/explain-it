@@ -434,8 +434,12 @@ for frame capture, so what the user approves is what gets rendered.
 - **Isometric drawing.** One projection function maps grid positions to the
   screen. A node is a recognisable object on a thin square platform
   (decision 108): each kind has its own, and some icons choose another, such
-  as an envelope for `mail`. An object that cannot show the icon the graph
-  chose leaves it to the name's tag, small, before the name. Every platform
+  as an envelope for `mail`. Those drawings take precedence. For another
+  custom icon on a service or external node, draw the bundled Lucide shape
+  with depth, as raised lines or on an upright tile (decision 145). Other
+  kinds keep their shape and carry a small emblem. If the icon is too
+  detailed for that, it goes before the name instead. The file still names
+  only the icon. No extra assets or requests are needed. Every platform
   is the same size, 2.8 grid units a side, and the layout keeps 3 for it. A
   node's saved position is the corner of the box its kind had before, so
   older layouts keep every node's middle where it was.

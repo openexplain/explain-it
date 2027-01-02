@@ -155,6 +155,53 @@ describe.skipIf(!hasChrome)("openexplain play in a browser (Chrome)", () => {
     await context.close();
   });
 
+  it("plays custom objects and an attached symbol from just the story, offline", async () => {
+    const source = mkdtempSync(join(dir, "icons-"));
+    const file = join(source, "upload.explain");
+    writeFileSync(
+      file,
+      [
+        "title: Upload",
+        "Identity: external [icon fingerprint]",
+        "Workflow: service [icon workflow]",
+        "Storage: external [icon cloud]",
+        "Webhook: service [icon webhook]",
+        "Vault: database [icon shield-check]",
+        "# Upload",
+        "- Save the file.",
+        "  show Identity, Workflow, Storage, Webhook, Vault",
+        "  Identity -> Workflow: start",
+        "- Store and notify.",
+        "  Workflow -> Storage: save",
+        "  Workflow -> Webhook: notify",
+        "- Keep a record.",
+        "  Storage -> Vault: record",
+      ].join("\n"),
+    );
+    const opened: string[] = [];
+    expect(await lightCommand(["play", file], io(opened))).toBe(0);
+    const context = await browser.newContext({ offline: true });
+    try {
+      const page = await context.newPage();
+      const address = pathToFileURL(opened[0] ?? "").href;
+      const requests: string[] = [];
+      const errors: string[] = [];
+      page.on("request", (r) => requests.push(r.url()));
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(address);
+      await page.locator("explain-it-player[data-ready]").waitFor();
+      const stage = page.locator("explain-it-player .stage").first();
+      expect(await stage.locator(".node-object").count()).toBe(5);
+      expect(await stage.locator(".tag-icon").count()).toBe(0);
+      await page.locator(".next").click();
+      await expect.poll(() => page.locator(".count").textContent()).toMatch(/^2 \/ /);
+      expect(requests.filter((url) => !/^(data|blob):/.test(url))).toEqual([address]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }, 30000);
+
   it("goes on to the editor's address from the page edit opens, however long it is", async () => {
     const file = join(dir, "long story.explain");
     // Comments that do not compress, past every limit a program that opens addresses has.

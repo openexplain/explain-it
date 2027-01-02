@@ -118,7 +118,7 @@ describe("renderScene", () => {
 
   it("puts an icon beside the name only when the object cannot show it, with room for both", () => {
     const { svg, scene } = stageOf([
-      { id: "registry", label: "Registry", kind: "database", icon: "package" },
+      { id: "registry", label: "Registry", kind: "database", icon: "fingerprint" },
       { id: "database", label: "Database", kind: "database" },
     ]);
     const outlines = scene.nodes.map((n) => n.outline);
@@ -133,7 +133,7 @@ describe("renderScene", () => {
   it("says a node's status on its name tag, with room for both, and leaves the others as they were", () => {
     const nodes = [
       { id: "a", label: "Orders", kind: "database" },
-      { id: "b", label: "Orders", kind: "database", icon: "package" },
+      { id: "b", label: "Orders", kind: "database", icon: "fingerprint" },
       { id: "c", label: "Orders", kind: "database" },
     ] as const;
     const tags = (status: Statuses) => {
@@ -234,7 +234,7 @@ describe("renderScene", () => {
     // A tag's icon stays level with the name, not with the whole tag.
     const level = (walls: readonly (readonly [number, number])[]) => {
       const { name, icon } = boxesOf(
-        [{ ...email, kind: "database", icon: "package" }],
+        [{ ...email, kind: "database", icon: "fingerprint" }],
         { a: "proposed" },
         walls,
       );

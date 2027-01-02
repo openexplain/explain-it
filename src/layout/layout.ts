@@ -1,5 +1,6 @@
 import elkBundled from "elkjs/lib/elk.bundled.js";
 import type { ELKConstructorArguments, ELK as ElkInstance, ElkNode } from "elkjs/lib/elk-api.js";
+import { objectBuilder } from "../engine/iso/objects/object.ts";
 import { standingOf } from "../engine/iso/objects/standing.ts";
 import {
   type Footprint,
@@ -117,8 +118,9 @@ export const layoutGraph = async (
   };
 
   // Measured once, not for each edge: each traces the outline of a drawing.
+  const build = objectBuilder();
   const standing = graph.nodes.map((node) =>
-    standingOf(node, positions[node.id] ?? { x: 0, y: 0 }),
+    standingOf(node, positions[node.id] ?? { x: 0, y: 0 }, undefined, build),
   );
   const routes: Record<string, Point[] | null> = {};
   for (const edge of result.edges ?? []) {

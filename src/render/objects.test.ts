@@ -20,7 +20,7 @@ import { loadProject } from "./load.ts";
 import { buildRenderPage, type RenderPageBuild, serveRenderPage } from "./page.ts";
 import { beatsOnPage, launchBrowser, openPage } from "./render.ts";
 
-/** Every object there is, and a node whose icon goes on its tag. */
+/** The original objects, generated icons, attachments and a tag fallback. */
 const graph: Graph = {
   version: 1,
   title: "Every object",
@@ -33,6 +33,11 @@ const graph: Graph = {
       icon,
     })),
     { id: "registry", label: "Registry", kind: "database", icon: "package" },
+    { id: "secure", label: "Secure", kind: "database", icon: "shield-check" },
+    { id: "fine", label: "Fine", kind: "actor", icon: "fingerprint" },
+    ...["cloud", "workflow", "fingerprint", "webhook", "zap", "key-round", "can"].map(
+      (icon, i) => ({ id: `extra_${i}`, label: icon, kind: "external" as const, icon }),
+    ),
   ],
   edges: [{ id: "e", from: "actor", to: "service", label: "asks" }],
   zones: [],
