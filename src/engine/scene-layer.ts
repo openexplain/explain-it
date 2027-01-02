@@ -14,6 +14,7 @@ import { followTweens, nameOpacity, shotTarget } from "./iso/follow.ts";
 import { fitView, withCamera } from "./iso/frame.ts";
 import { framingPoints } from "./iso/framing.ts";
 import { nameRegion, rectangle } from "./iso/names.ts";
+import type { objectBuilder } from "./iso/objects/object.ts";
 import type { View } from "./iso/project.ts";
 import { buildScene, type Scene, type Statuses, statusOf } from "./iso/scene.ts";
 import { renderNames, renderScene } from "./iso/svg.ts";
@@ -28,6 +29,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 export type Drawing = {
   readonly graph: Graph;
+  readonly build: ReturnType<typeof objectBuilder>;
   readonly layout: Layout;
   readonly routes: ReturnType<typeof edgeRoutes>;
   readonly plan: BeatPlan;
@@ -55,7 +57,7 @@ const sceneGraph = (graph: Graph, scene: ScenePlan): Graph => {
 
 /** Frames a scene's nodes, zones and routes into the content region. */
 const framed = (
-  { layout, routes, regions, cameras, elevation, statuses }: Drawing,
+  { layout, routes, regions, cameras, elevation, statuses, build }: Drawing,
   scene: ScenePlan,
   cut: Graph,
 ): { view: View; shape: Scene } => {
@@ -66,7 +68,7 @@ const framed = (
     }),
   );
   const shapeAt = (view: View) =>
-    orThrow(buildScene(cut, positions, view, statuses), `scene ${scene.id}`);
+    orThrow(buildScene(cut, positions, view, statuses, build), `scene ${scene.id}`);
   const unitView: View = { scale: 1, originX: 0, originY: 0, elevation };
   const unit = shapeAt(unitView);
   const fitted = fitView(

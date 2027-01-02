@@ -1,6 +1,7 @@
-import { inSight } from "../../layout/routes.ts";
+import { clearStraight, inSight } from "../../layout/routes.ts";
 import type { Graph } from "../../schema/graph.ts";
 import type { FloorPoint, Layout } from "../../schema/layout.ts";
+import { objectBuilder } from "../iso/objects/object.ts";
 import { standingOf } from "../iso/objects/standing.ts";
 import { type Footprint, GRID, platformOf } from "../iso/sizes.ts";
 
@@ -108,12 +109,13 @@ export const edgeRoutes = (
   graph: Graph,
   layout: Layout,
   elevation?: number,
+  build = objectBuilder(),
 ): Record<string, FloorPoint[]> => {
   const placed = graph.nodes.map((node) => {
     const { id, kind } = node;
     const at = layout.positions[id];
     if (!at) throw new Error(`no position for node "${id}"`);
-    return { id, platform: platformOf(kind, at), standing: standingOf(node, at, elevation) };
+    return { id, platform: platformOf(kind, at), standing: standingOf(node, at, elevation, build) };
   });
   const standing = placed.map((node) => node.standing);
   const platform = (id: string): Footprint => {
@@ -125,10 +127,14 @@ export const edgeRoutes = (
     graph.edges.map((edge) => {
       const [from, to] = [platform(edge.from), platform(edge.to)];
       const laidOut = layout.routes[edge.id];
-      if (!laidOut) return [edge.id, fallbackRoute(from, to)];
-      const left = fromEdge(inSight(laidOut, standing, GRID), from);
+      const left = laidOut && fromEdge(inSight(laidOut, standing, GRID), from);
       const right = left && fromEdge(left.toReversed(), to);
-      return [edge.id, right?.toReversed() ?? fallbackRoute(from, to)];
+      const route = right?.toReversed() ?? fallbackRoute(from, to);
+      if (route.length !== 2) return [edge.id, route];
+      const others = placed.flatMap((n) =>
+        n.id === edge.from || n.id === edge.to ? [] : [n.standing],
+      );
+      return [edge.id, clearStraight(route, others, GRID)];
     }),
   );
 };

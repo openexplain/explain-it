@@ -27,6 +27,7 @@ import {
 import { closingCardOf, logoShowsOn } from "./cards/show.ts";
 import { edgeRoutes } from "./edges/fallback.ts";
 import type { EdgeGeometry } from "./edges/geometry.ts";
+import { objectBuilder } from "./iso/objects/object.ts";
 import type { CaptionWriter } from "./overlays/caption.ts";
 import { progressTweens, renderProgress } from "./overlays/progress.ts";
 import { type Rect, type StageRegions, stageRegions, subtitleBox } from "./overlays/regions.ts";
@@ -129,7 +130,8 @@ export const mountPlayer = async (frame: HTMLElement, input: PlayerInput): Promi
     stageRegions(format, captions, onEveryFrame?.corner, lines, config.logo?.align ?? "corner");
   const regions = withStepLines(sized(1), storyboard, font.family, sized);
   const elevation = ANGLE_ELEVATIONS[config.angle];
-  const routes = edgeRoutes(graph, layout, elevation);
+  const build = objectBuilder();
+  const routes = edgeRoutes(graph, layout, elevation, build);
   const plan = buildBeats(storyboard, graph, beatOptions(config, input.narration));
   frame.replaceChildren();
   // A manual landscape camera already specifies the exact framing for that scene.
@@ -145,6 +147,7 @@ export const mountPlayer = async (frame: HTMLElement, input: PlayerInput): Promi
         regions,
         cameras: config.camera ?? {},
         elevation,
+        build,
         statuses: input.notes?.status ?? {},
         ...(follow && (format === "vertical" || !config.camera?.[scene.id]) ? { follow } : {}),
       },

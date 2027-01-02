@@ -94,6 +94,9 @@ const gradientOf = (id: string, pen: Pen): string => {
 const geometryOf = (el: Element): string =>
   [...el.attributes]
     .map(({ name, value }) => {
+      // A compact arc can join its two flags to the next coordinate. Rounding
+      // that token as one number loses leading zeroes and breaks the path.
+      if (name === "d" && /[aA]/.test(value)) return ` d="${escaped(value)}"`;
       if (GEOMETRY.has(name)) return ` ${name}="${escaped(shortened(value))}"`;
       if (READ_ELSEWHERE.has(name) || name.startsWith("data-")) return "";
       throw new Error(`the picture cannot draw "${name}" of <${el.tagName}>`);

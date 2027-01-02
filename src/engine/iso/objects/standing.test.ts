@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { insideLength } from "../../../checks/geometry.ts";
 import { ANGLE_ELEVATIONS, ANGLES } from "../../../schema/config.ts";
 import { type GraphNode, NODE_KINDS } from "../../../schema/graph.ts";
+import { KIND_STYLES } from "../../theme/kinds.ts";
 import { project } from "../project.ts";
 import { centreOf } from "../sizes.ts";
 import { nodeObject } from "./object.ts";
@@ -11,6 +12,11 @@ import { standingOf } from "./standing.ts";
 const at = { x: 4, y: 7 };
 const nodes: Pick<GraphNode, "kind" | "icon">[] = [
   ...NODE_KINDS.map((kind) => ({ kind })),
+  ...["cloud", "workflow", "fingerprint", "webhook"].map((icon) => ({
+    kind: "service" as const,
+    icon,
+  })),
+  { kind: "database", icon: "shield-check" },
   ...[...ICON_OBJECTS.keys()].map((icon) => ({ kind: "service" as const, icon })),
 ];
 
@@ -20,8 +26,12 @@ describe("standingOf", () => {
     const view = { scale: 40, originX: 0, originY: 0, elevation };
     for (const node of nodes) {
       const { x, y, w, d, h } = standingOf(node, at, elevation);
-      const { outline } = nodeObject(
-        { kind: node.kind, icon: node.icon ?? "box", centre: centreOf(node.kind, at) },
+      const { reach } = nodeObject(
+        {
+          kind: node.kind,
+          icon: node.icon ?? KIND_STYLES[node.kind].icon,
+          centre: centreOf(node.kind, at),
+        },
         view,
         { platform: true },
       );
@@ -41,7 +51,7 @@ describe("standingOf", () => {
             sum +
             insideLength(
               line.map((p) => project(p, view)),
-              outline,
+              reach,
             ),
           0,
         );

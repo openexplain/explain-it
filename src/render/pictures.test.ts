@@ -115,6 +115,16 @@ describe.skipIf(!hasChrome)("the pictures for GitHub (Chrome)", () => {
     return { off, moving };
   };
 
+  it("keeps compact arc flags intact when a detailed icon travels in an animated picture", async () => {
+    const project = await example("oauth-login");
+    const nodes = project.graph.nodes.map((node) =>
+      node.id === "browser" ? { ...node, icon: "can" } : node,
+    );
+    const { moving } = await drawn({ ...project, graph: { ...project.graph, nodes } });
+    // In Lucide's can the tilted rim uses flags 0,0 immediately followed by x=4.59.
+    expect(moving).toContain("25.32 004.59");
+  }, 30000);
+
   describe.each(FORMATS)("in a %s video", (format) => {
     it.each(
       exampleNames().flatMap((name) => (["light", "dark"] as const).map((m) => [name, m] as const)),
