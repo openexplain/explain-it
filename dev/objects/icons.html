@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenExplain icon study</title>
+<style>
+body {font:16px system-ui; margin:2rem auto; padding:0 1rem;max-width:1120px;background:var(--bg);color:var(--text)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:12px}
+article{display:grid;justify-items:center;gap:8px;padding:16px 0;background:var(--surface);border-radius:14px}
+form{display:flex;gap:1em;flex-wrap:wrap;margin-bottom:18px}
+small{color:var(--muted)}
+</style>
+<h1>Icon study</h1>
+<form><label>Theme <select id="theme"><option>light</option><option>dark</option></select></label>
+<label>View <select id="angle"><option>isometric</option><option>wide</option><option>high</option></select></label></form>
+<main></main>
+<script type="module" src="./icons.ts"></script>
+</html>
