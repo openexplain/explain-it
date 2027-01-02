@@ -35,13 +35,15 @@ export const ICON_OBJECTS: ReadonlyMap<string, SemanticObject> = new Map([
   ["brain-circuit", "chip"],
 ]);
 
+export const followsIcon = (kind: NodeKind) => kind === "service" || kind === "external";
+
 /**
  * The object a node is drawn as. Only services and external nodes follow
  * their icon: the same thing can belong to the app or to an outside provider,
  * and the node's colour tells which. The other kinds mean something already.
  */
 export const objectOf = (kind: NodeKind, icon: string): ObjectName =>
-  kind === "service" || kind === "external" ? (ICON_OBJECTS.get(icon) ?? kind) : kind;
+  followsIcon(kind) ? (ICON_OBJECTS.get(icon) ?? kind) : kind;
 
 /**
  * Whether a node's drawing says what its icon says: a service carries its
