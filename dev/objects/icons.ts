@@ -1,7 +1,12 @@
 import { element } from "../../src/engine/iso/element.ts";
+import { drawObject } from "../../src/engine/iso/object-svg.ts";
 import { iconShape } from "../../src/engine/iso/objects/icon.ts";
+import { frameOf } from "../../src/engine/iso/objects/marks.ts";
+import { nodeObject } from "../../src/engine/iso/objects/object.ts";
+import { iconDrawing } from "../../src/engine/iso/objects/relief.ts";
 import { themeFor } from "../../src/engine/theme/theme.ts";
 import { NUMBERED_CATEGORIES } from "../../src/schema/colours.ts";
+import { ANGLE_ELEVATIONS, ANGLES } from "../../src/schema/config.ts";
 import { LUCIDE_GRID, LUCIDE_STROKE, lucideIcon } from "../../src/schema/icons.ts";
 import { required } from "./drawing.ts";
 
@@ -23,6 +28,8 @@ const names = [
   "image",
 ];
 const main = required(document.querySelector("main"), "gallery");
+const angles = required(document.querySelector<HTMLSelectElement>("#angle"), "angle");
+for (const name of ANGLES) angles.add(new Option(name, name));
 function draw() {
   const mode =
     document.querySelector<HTMLSelectElement>("#theme")?.value === "dark" ? "dark" : "light";
@@ -57,6 +64,16 @@ function draw() {
       card,
     );
     for (const [tag, a] of icon) element(tag, a, raw);
+    const angle = ANGLES.find((a) => a === angles.value) ?? "isometric";
+    for (const width of [162, 76]) {
+      const svg = element("svg", { width, height: width, viewBox: "-64 -77 128 128" }, card);
+      const view = { scale: 24, originX: 0, originY: 0, elevation: ANGLE_ELEVATIONS[angle] };
+      const base = nodeObject({ kind: "queue", icon: "layers", centre: { x: 0, y: 0 } }, view, {
+        platform: true,
+      });
+      const drawing = iconDrawing(frameOf(view), choice);
+      drawObject(svg, { ...base, ...drawing }, `study-${i}-${width}`);
+    }
     const reason = document.createElement("small");
     reason.textContent = choice.reason;
     card.append(choice.style, reason);

@@ -36,6 +36,8 @@ export const LINE_WIDTH = 1.5;
 /** An object's marks from back to front, and the one gradient they may use. */
 export type Drawing = {
   readonly marks: readonly Mark[];
+  /** For translated layers the two ends enclose everything in between. */
+  readonly bounds?: readonly Mark[];
   readonly gradient?: Gradient;
   /** The node's own icon, lying on top of the marks and within their outline. */
   readonly stamp?: Mark;
