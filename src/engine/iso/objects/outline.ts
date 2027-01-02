@@ -169,11 +169,12 @@ const pathPoints = (d: string): Point[] => {
   return points;
 };
 
-const shapePoints = ({ tag, attributes }: Mark): Point[] => {
+export const shapePoints = ({ tag, attributes }: Mark): Point[] => {
   const n = (name: string) => Number(attributes[name] ?? 0);
   switch (tag) {
     case "g":
       return [];
+    case "polyline":
     case "polygon": {
       const flat = numbers(String(attributes.points));
       return flat.flatMap((x, i) => (i % 2 === 0 ? [{ x, y: flat[i + 1] ?? 0 }] : []));
