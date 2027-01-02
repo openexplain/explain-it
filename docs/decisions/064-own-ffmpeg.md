@@ -25,7 +25,7 @@ The Docker image already builds a minimal ffmpeg (decision 055).
   right one. Each holds `bin/ffmpeg`, a `SOURCE` and the licences.
 - **Built from pinned sources**: FFmpeg 7.1.3 from ffmpeg.org, x264 from
   Debian's archive on snapshot.debian.org (x264 has no releases), zlib
-  1.3.1 from zlib.net, each checked against its SHA-256
+  1.3.1 from its GitHub release, each checked against its SHA-256
   (`scripts/ffmpeg/sources.sh`). x264 and zlib are linked in, so the
   program needs only the system's own libraries: about 6 MB, 2.7 MB packed.
   Linux builds in Debian 11, so it runs on glibc 2.31 and later; macOS
